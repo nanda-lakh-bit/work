@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>What Should TAB Staff Eat Today? 🍜</title>
+  <style>
+    :root{
+      --bg:#0b0f19;
+      --card:#121a2a;
+      --card2:#0f1626;
+      --text:#e9eefc;
+      --muted:#a7b3d6;
+      --accent:#7c5cff;
+      --accent2:#34d399;
+      --warn:#fbbf24;
+      --danger:#fb7185;
+      --ring: rgba(124,92,255,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:
+        radial-gradient(1000px 600px at 20% 10%, rgba(124,92,255,.25), transparent 55%),
+        radial-gradient(900px 500px at 85% 20%, rgba(52,211,153,.18), transparent 60%),
+        radial-gradient(900px 700px at 60% 90%, rgba(251,191,36,.12), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .wrap{
+      width:min(980px, 100%);
+      display:grid;
+      gap:18px;
+      grid-template-columns: 1.1fr .9fr;
+    }
+    @media (max-width: 900px){
+      .wrap{grid-template-columns: 1fr}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:18px;
+      box-shadow: 0 18px 60px rgba(0,0,0,.45);
+      overflow:hidden;
+    }
+    .cardHeader{
+      padding:18px 18px 12px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+    h1{
+      font-size:18px;
+      margin:0;
+      letter-spacing:.2px;
+    }
+    .sub{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      background: rgba(124,92,255,.14);
+      border:1px solid rgba(124,92,255,.22);
+      border-radius:999px;
+      color: var(--text);
+      font-size:12px;
+      white-space:nowrap;
+      user-select:none;
+    }
+    .pill small{color:var(--muted)}
+    .content{padding:0 18px 18px}
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+    }
+    @media (max-width: 520px){
+      .grid{grid-template-columns: 1fr}
+    }
+
+    /* Spinner area */
+    .spinnerArea{
+      padding: 6px 18px 18px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:14px;
+      align-items:center;
+    }
+    .wheelWrap{
+      position:relative;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 12px 0 4px;
+      user-select:none;
+      touch-action:none; /* for drag */
+    }
+    canvas{
+      width:min(420px, 100%);
+      aspect-ratio: 1 / 1;
+      height:auto;
+      display:block;
+      filter: drop-shadow(0 22px 28px rgba(0,0,0,.45));
+      border-radius:50%;
+    }
+    .pointer{
+      position:absolute;
+      top: 6px;
+      width:0;height:0;
+      border-left:14px solid transparent;
+      border-right:14px solid transparent;
+      border-top:26px solid var(--warn);
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,.55));
+      transform: translateY(-2px);
+    }
+    .centerCap{
+      position:absolute;
+      width:110px;
+      height:110px;
+      border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.10), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.10);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:14px;
+      box-shadow: inset 0 0 0 8px rgba(124,92,255,.08);
+    }
+    .centerCap b{display:block;font-size:12px; letter-spacing:.3px}
+    .centerCap span{display:block; font-size:11px; color:var(--muted); margin-top:4px}
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      justify-content:center;
+      padding-top:4px;
+    }
+    button{
+      appearance:none;
+      border:none;
+      border-radius:12px;
+      padding:12px 14px;
+      font-weight:700;
+      cursor:pointer;
+      color: var(--text);
+      background: rgba(124,92,255,.9);
+      box-shadow: 0 10px 26px rgba(124,92,255,.22);
+      transition: transform .12s ease, filter .12s ease, background .2s ease;
+      outline:none;
+    }
+    button:hover{filter:brightness(1.06)}
+    button:active{transform: translateY(1px) scale(.99)}
+    button:focus-visible{box-shadow:0 0 0 4px var(--ring), 0 10px 26px rgba(124,92,255,.22)}
+    .btnGhost{
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow:none;
+      font-weight:600;
+      color: var(--text);
+    }
+    .btnDanger{
+      background: rgba(251,113,133,.90);
+      box-shadow: 0 10px 26px rgba(251,113,133,.18);
+    }
+    .result{
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;
+      padding:14px;
+    }
+    .resultTop{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .result h2{
+      margin:0;
+      font-size:16px;
+    }
+    .tag{
+      display:inline-flex;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      background: rgba(52,211,153,.13);
+      border:1px solid rgba(52,211,153,.22);
+      color: var(--text);
+      white-space:nowrap;
+    }
+    .result p{
+      margin:10px 0 0;
+      color: var(--muted);
+      font-size:13px;
+      line-height:1.45;
+    }
+    .tiny{
+      font-size:12px;
+      color: var(--muted);
+      margin-top:10px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .linkBtn{
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      color: var(--text);
+      border-radius:10px;
+      padding:8px 10px;
+      font-size:12px;
+      cursor:pointer;
+    }
+
+    /* Controls */
+    .panel{
+      padding: 18px;
+    }
+    .panel h3{
+      margin:0 0 10px;
+      font-size:14px;
+      color: var(--text);
+      letter-spacing:.2px;
+    }
+    .group{
+      background: rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;
+      padding:12px;
+      margin-bottom:12px;
+    }
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .label{
+      font-size:12px;
+      color: var(--muted);
+    }
+    .chips{
+      display:flex; flex-wrap:wrap; gap:8px;
+      margin-top:10px;
+    }
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      cursor:pointer;
+      user-select:none;
+      font-size:12px;
+      color: var(--text);
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+    .chip:hover{transform: translateY(-1px)}
+    .chip[data-on="true"]{
+      background: rgba(124,92,255,.18);
+      border-color: rgba(124,92,255,.30);
+    }
+    .chip .dot{
+      width:10px; height:10px; border-radius:50%;
+      background: rgba(255,255,255,.25);
+    }
+    .chip[data-on="true"] .dot{background: rgba(124,92,255,.9)}
+    .fields{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    @media (max-width:520px){
+      .fields{grid-template-columns: 1fr}
+    }
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    input[type="text"]{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.16);
+      color: var(--text);
+      outline:none;
+    }
+    input[type="text"]:focus{box-shadow:0 0 0 4px var(--ring)}
+    .hint{
+      font-size:12px;
+      color: var(--muted);
+      margin-top:8px;
+      line-height:1.4;
+    }
+
+    /* Toast */
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:18px;
+      transform: translateX(-50%);
+      background: rgba(18,26,42,.92);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:999px;
+      padding:10px 14px;
+      color: var(--text);
+      font-size:13px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.45);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show{
+      opacity:1;
+      transform: translateX(-50%) translateY(-2px);
+    }
+
+    /* Confetti (simple) */
+    .confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+    }
+    .confetti i{
+      position:absolute;
+      top:-10px;
+      width:10px; height:14px;
+      border-radius:3px;
+      opacity:.9;
+      animation: fall 900ms linear forwards;
+      transform: translateZ(0);
+    }
+    @keyframes fall{
+      to{ transform: translateY(110vh) rotate(360deg); opacity: 0.9; }
+    }
+
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      padding:2px 6px;
+      border-radius:8px;
+      font-size:12px;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- LEFT: Spinner -->
+    <section class="card">
+      <div class="cardHeader">
+        <div>
+          <h1>🍜 What Should TAB Staff Eat Today?</h1>
+          <p class="sub">
+            Spin for a lunch/dinner idea tailored to your vibe. Drag to fling the wheel if you’re dramatic.
+          </p>
+        </div>
+        <div class="pill" title="Pro tip: press Space to spin">
+          <span>⚡ Quick Spin</span>
+          <small>Space</small>
+        </div>
+      </div>
+
+      <div class="spinnerArea">
+        <div class="wheelWrap" id="wheelWrap" aria-label="Decision spinner">
+          <div class="pointer" aria-hidden="true"></div>
+          <canvas id="wheel" width="900" height="900"></canvas>
+          <div class="centerCap" aria-hidden="true">
+            <div>
+              <b id="capTitle">SPIN</b>
+              <span id="capSub">choose your fate</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="spinBtn">Spin the Wheel 🎡</button>
+          <button id="rerollBtn" class="btnGhost" title="Shuffle options">Shuffle 🔀</button>
+          <button id="panicBtn" class="btnDanger" title="For deadline days">Deadline Panic 😵‍💫</button>
+        </div>
+
+        <div class="result" role="status" aria-live="polite">
+          <div class="resultTop">
+            <div>
+              <h2 id="resultTitle">Your pick will appear here…</h2>
+              <p id="resultDesc">Choose a vibe on the right (or don’t) and spin. No images, only chaos.</p>
+            </div>
+            <div class="tag" id="resultTag">Ready</div>
+          </div>
+          <div class="tiny">
+            <button class="linkBtn" id="copyBtn">Copy result</button>
+            <button class="linkBtn" id="againBtn">Spin again</button>
+            <span>Tip: drag + fling the wheel on touch devices.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Controls -->
+    <aside class="card">
+      <div class="panel">
+        <h3>🧠 Pick your “newsroom energy”</h3>
+
+        <div class="group">
+          <div class="row">
+            <div>
+              <div style="font-weight:700; font-size:13px;">Vibe filters</div>
+              <div class="label">Toggle what’s allowed in the wheel.</div>
+            </div>
+            <div class="label">Selected: <span id="selCount">0</span></div>
+          </div>
+
+          <div class="chips" id="chips"></div>
+
+          <div class="hint">
+            If you select nothing, you’re in “chaos mode” (everything is eligible).
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="row">
+            <div>
+              <div style="font-weight:700; font-size:13px;">Add your own option</div>
+              <div class="label">For when the team keeps debating “salad vs nasi”.</div>
+            </div>
+          </div>
+
+          <div class="fields">
+            <div class="field">
+              <label class="label" for="customName">Food idea</label>
+              <input id="customName" type="text" placeholder="e.g., ayam penyet + iced lemon tea" maxlength="60" />
+            </div>
+            <div class="field">
+              <label class="label" for="customVibe">Vibe tag</label>
+              <input id="customVibe" type="text" placeholder="e.g., comfort / healthy / budget" maxlength="20" />
+            </div>
+          </div>
+
+          <div class="actions" style="justify-content:flex-start; padding-top:10px">
+            <button id="addBtn" class="btnGhost">Add to wheel ➕</button>
+            <button id="resetBtn" class="btnGhost">Reset defaults ♻️</button>
+          </div>
+
+          <div class="hint">
+            Keyboard: <span class="kbd">Space</span> to spin, <span class="kbd">R</span> to shuffle, <span class="kbd">D</span> for Deadline Panic.
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="row">
+            <div>
+              <div style="font-weight:700; font-size:13px;">No-fuss fairness</div>
+              <div class="label">The wheel respects your filters + picks uniformly.</div>
+            </div>
+          </div>
+          <div class="hint">
+            If a segment is too tiny to read, the wheel will still pick it — and your result will be crystal clear below.
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <script>
+    // ---------- Data ----------
+    const DEFAULT_ITEMS = [
+      // comfort / Malaysian-ish / easy
+      { name: "Nasi lemak (add egg) 🥚", vibe: "comfort", note: "Classic. If anyone judges you, ask them to explain LCR." },
+      { name: "Chicken rice (extra cucumber) 🥒", vibe: "comfort", note: "Efficient calories-per-smile ratio." },
+      { name: "Tom yam soup + rice (small) 🍲", vibe: "balanced", note: "Spicy enough to wake up your inbox." },
+      { name: "Roti canai + dhal (share guilt) 🫓", vibe: "cheeky", note: "Pair with one (1) apology to your future self." },
+      { name: "Mee goreng (with a side of denial) 🍜", vibe: "comfort", note: "Deadline fuel. Questionable long-term strategy." },
+      { name: "Soto ayam / sup ayam 🥣", vibe: "healthy", note: "Warm, light, and surprisingly editorial-friendly." },
+
+      // healthy-ish
+      { name: "Salad bowl + protein ✨", vibe: "healthy", note: "You are the person who reads footnotes voluntarily." },
+      { name: "Yong tau foo (clear soup) 🥬", vibe: "healthy", note: "Pick more greens than feelings." },
+      { name: "Poke-ish bowl (budget version) 🐟", vibe: "balanced", note: "Feels premium. Is it? We don’t interrogate." },
+      { name: "Grilled chicken wrap 🌯", vibe: "balanced", note: "The middle path. Like a sensible headline." },
+
+      // budget
+      { name: "Economy rice: 1 veg + 1 protein 🍛", vibe: "budget", note: "Cost discipline, but make it tasty." },
+      { name: "Noodles + add veg (because adulthood) 🥦", vibe: "budget", note: "A small upgrade with big returns." },
+
+      // caffeine / chaos
+      { name: "Kopi + pastry (don’t @ me) ☕️", vibe: "panic", note: "Not a meal. A press release of nutrition." },
+      { name: "Convenience store onigiri + tea 🍙", vibe: "panic", note: "Portable. Quiet. Low operational friction." },
+
+      // treat
+      { name: "Boba / milk tea (as a ‘snack’) 🧋", vibe: "treat", note: "Sugar = short-term liquidity injection." },
+      { name: "Dessert first (then figure it out) 🍰", vibe: "treat", note: "Bold. Chaotic. Potentially legendary." },
+
+      // office memes
+      { name: "Leftovers (a.k.a. ‘synergy’) 🧠", vibe: "balanced", note: "Operational efficiency. Also: less decision fatigue." },
+      { name: "‘I’ll eat later’ (narrator: she did not) 🎭", vibe: "panic", note: "Please drink water. This is not a strategy." },
+    ];
+
+    const VIBES = [
+      { key: "comfort", label: "Comfort", emoji: "🍜" },
+      { key: "healthy", label: "Healthy-ish", emoji: "🥗" },
+      { key: "balanced", label: "Balanced", emoji: "⚖️" },
+      { key: "budget", label: "Budget", emoji: "💸" },
+      { key: "panic", label: "Deadline Panic", emoji: "😵‍💫" },
+      { key: "treat", label: "Treat", emoji: "🍰" },
+      { key: "cheeky", label: "Cheeky", emoji: "😈" },
+    ];
+
+    // ---------- State ----------
+    let items = structuredClone(DEFAULT_ITEMS);
+    let selectedVibes = new Set(); // empty = all
+    let spinning = false;
+
+    // wheel physics
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    let angle = 0;          // current rotation (radians)
+    let velocity = 0;       // angular velocity
+    let raf = null;
+
+    // ---------- Helpers ----------
+    const $ = (id) => document.getElementById(id);
+
+    function toast(msg){
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(()=>t.classList.remove("show"), 900);
+    }
+
+    function activeItems(){
+      if (selectedVibes.size === 0) return items;
+      return items.filter(it => selectedVibes.has((it.vibe || "").toLowerCase()));
+    }
+
+    function normalizeVibe(v){
+      v = (v || "").trim().toLowerCase();
+      if (!v) return "balanced";
+      // map a few common synonyms
+      const map = {
+        "health": "healthy",
+        "fit": "healthy",
+        "panic mode": "panic",
+        "deadline": "panic",
+        "cheap": "budget",
+        "treats": "treat"
+      };
+      return map[v] || v;
+    }
+
+    // ---------- UI: chips ----------
+    function renderChips(){
+      const chips = $("chips");
+      chips.innerHTML = "";
+      VIBES.forEach(v => {
+        const el = document.createElement("div");
+        el.className = "chip";
+        el.dataset.vibe = v.key;
+        el.dataset.on = selectedVibes.has(v.key) ? "true" : "false";
+        el.innerHTML = `<span class="dot"></span> ${v.emoji} ${v.label}`;
+        el.addEventListener("click", () => {
+          if (selectedVibes.has(v.key)) selectedVibes.delete(v.key);
+          else selectedVibes.add(v.key);
+          renderChips();
+          updateSelectedCount();
+          drawWheel();
+        });
+        chips.appendChild(el);
+      });
+      updateSelectedCount();
+    }
+
+    function updateSelectedCount(){
+      $("selCount").textContent = selectedVibes.size;
+    }
+
+    // ---------- Wheel drawing ----------
+    function drawWheel(){
+      const list = activeItems();
+      const N = Math.max(list.length, 1);
+      const cx = canvas.width/2, cy = canvas.height/2;
+      const r = canvas.width/2 - 22;
+
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      // subtle outer ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, r+10, 0, Math.PI*2);
+      ctx.fillStyle = "rgba(255,255,255,0.03)";
+      ctx.fill();
+
+      // segments
+      const seg = (Math.PI*2) / N;
+
+      for (let i=0; i<N; i++){
+        const a0 = angle + i*seg;
+        const a1 = a0 + seg;
+
+        // color: generate pleasant but consistent HSL based on index
+        const hue = (i * (360 / N) + 250) % 360;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = `hsla(${hue}, 85%, 55%, 0.88)`;
+        ctx.fill();
+
+        // divider
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, a0, a0);
+        ctx.strokeStyle = "rgba(255,255,255,.20)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // label (short)
+        const item = list[i] || { name: "Add options →", vibe: "balanced" };
+        const label = shorten(item.name, 16);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(a0 + seg/2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "rgba(10,12,18,.92)";
+        ctx.font = "700 30px ui-sans-serif, system-ui";
+        ctx.fillText(label, r - 26, 12);
+        ctx.restore();
+      }
+
+      // inner ring
+      ctx.beginPath();
+      ctx.arc(cx, cy, 140, 0, Math.PI*2);
+      ctx.fillStyle = "rgba(10,12,18,.68)";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 140, 0, Math.PI*2);
+      ctx.strokeStyle = "rgba(255,255,255,.12)";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // instruction text
+      ctx.fillStyle = "rgba(233,238,252,.88)";
+      ctx.textAlign = "center";
+      ctx.font = "700 26px ui-sans-serif, system-ui";
+      ctx.fillText("TAB Food Fate", cx, cy - 16);
+      ctx.font = "500 20px ui-sans-serif, system-ui";
+      ctx.fillStyle = "rgba(167,179,214,.92)";
+      ctx.fillText(`Options: ${list.length}`, cx, cy + 18);
+
+      // warn if too few
+      if (list.length < 2){
+        $("capTitle").textContent = "ADD";
+        $("capSub").textContent = "more options";
+      } else {
+        $("capTitle").textContent = spinning ? "SPINNING" : "SPIN";
+        $("capSub").textContent = spinning ? "hold on…" : "choose your fate";
+      }
+    }
+
+    function shorten(str, max){
+      const s = (str || "").trim();
+      if (s.length <= max) return s;
+      return s.slice(0, max-1) + "…";
+    }
+
+    function pickResult(){
+      const list = activeItems();
+      if (list.length === 0) return null;
+
+      // pointer is at top; compute which segment lands at 12 o'clock.
+      // Our drawing places segment i centered at angle + i*seg + seg/2.
+      // We want the segment whose center is closest to -PI/2 (top).
+      const N = list.length;
+      const seg = (Math.PI*2) / N;
+
+      // convert angle to a normalized value
+      let a = angle % (Math.PI*2);
+      if (a < 0) a += Math.PI*2;
+
+      // Determine index:
+      // If angle=0 and i=0, segment center at seg/2 on positive x axis direction.
+      // Top is -PI/2. We solve for i:
+      const top = (Math.PI*1.5); // equivalent to -PI/2 in [0,2PI)
+      // segment center for i: a + (i+0.5)*seg
+      // find i minimizing circular distance; approximate by shifting:
+      let i = Math.floor(((top - a) / seg) - 0.5);
+      i = ((i % N) + N) % N;
+
+      return list[i];
+    }
+
+    // ---------- Spin / physics ----------
+    function startSpin(power=1){
+      const list = activeItems();
+      if (spinning) return;
+      if (list.length < 2){
+        toast("Add at least 2 options to spin ✨");
+        return;
+      }
+      spinning = true;
+      $("resultTag").textContent = "Spinning…";
+      $("resultTitle").textContent = "Consulting the wheel…";
+      $("resultDesc").textContent = "If this lands on ‘kopi + pastry’, we deny accountability.";
+
+      // random velocity; power affects intensity
+      const base = 0.22 + Math.random()*0.10;   // normal
+      const boost = 0.18 * (power - 1);         // extra
+      velocity = base + boost + Math.random()*0.05;
+
+      // random direction sometimes
+      if (Math.random() < 0.10) velocity *= -1;
+
+      // auto-stop after some time by increasing friction gradually
+      spinLoop(performance.now());
+    }
+
+    function spinLoop(lastT){
+      cancelAnimationFrame(raf);
+      const frictionBase = 0.985; // closer to 1 = longer spin
+
+      function tick(t){
+        const dt = Math.min(32, t - lastT);
+        lastT = t;
+
+        // update angle
+        angle += velocity * (dt/16.67);
+
+        // friction (slightly dynamic)
+        const friction = frictionBase - Math.min(0.006, Math.abs(velocity)*0.002);
+        velocity *= friction;
+
+        // redraw
+        drawWheel();
+
+        // stop condition
+        if (Math.abs(velocity) < 0.003){
+          velocity = 0;
+          spinning = false;
+          drawWheel();
+          const res = pickResult();
+          showResult(res);
+          return;
+        }
+        raf = requestAnimationFrame(tick);
+      }
+      raf = requestAnimationFrame(tick);
+    }
+
+    function showResult(item){
+      if (!item){
+        $("resultTitle").textContent = "No options available 😵";
+        $("resultDesc").textContent = "Pick a vibe or add an option first.";
+        $("resultTag").textContent = "Empty wheel";
+        return;
+      }
+      const vibe = normalizeVibe(item.vibe);
+      const vibeMeta = VIBES.find(v => v.key === vibe);
+      const badge = vibeMeta ? `${vibeMeta.emoji} ${vibeMeta.label}` : `✨ ${vibe}`;
+
+      $("resultTitle").textContent = item.name;
+      $("resultDesc").textContent = item.note || "Approved by the Committee for Lunch Decisions.";
+      $("resultTag").textContent = badge;
+
+      // fun confetti for treats / comfort / panic wins
+      if (["treat","comfort","panic"].includes(vibe)) blastConfetti(26);
+    }
+
+    // ---------- Confetti ----------
+    function blastConfetti(count=20){
+      const box = $("confetti");
+      const colors = ["#7c5cff","#34d399","#fbbf24","#fb7185","#60a5fa"];
+      for (let i=0; i<count; i++){
+        const p = document.createElement("i");
+        const left = Math.random()*100;
+        const delay = Math.random()*120;
+        const dur = 700 + Math.random()*600;
+        const size = 8 + Math.random()*10;
+        const rot = Math.random()*360;
+
+        p.style.left = left + "vw";
+        p.style.animationDuration = dur + "ms";
+        p.style.animationDelay = delay + "ms";
+        p.style.width = size + "px";
+        p.style.height = (size*1.2) + "px";
+        p.style.transform = `rotate(${rot}deg)`;
+        p.style.background = colors[Math.floor(Math.random()*colors.length)];
+
+        box.appendChild(p);
+        setTimeout(()=>p.remove(), dur + delay + 50);
+      }
+    }
+
+    // ---------- Drag / fling support ----------
+    const wheelWrap = $("wheelWrap");
+    let dragging = false;
+    let lastPos = null;
+    let lastTime = 0;
+
+    function getPointerPos(e){
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width * canvas.width;
+      const y = (e.clientY - rect.top) / rect.height * canvas.height;
+      return { x, y };
+    }
+
+    function angleFromCenter(pos){
+      const cx = canvas.width/2, cy = canvas.height/2;
+      return Math.atan2(pos.y - cy, pos.x - cx);
+    }
+
+    wheelWrap.addEventListener("pointerdown", (e) => {
+      if (spinning) return;
+      wheelWrap.setPointerCapture(e.pointerId);
+      dragging = true;
+      lastPos = getPointerPos(e);
+      lastTime = performance.now();
+    });
+
+    wheelWrap.addEventListener("pointermove", (e) => {
+      if (!dragging || spinning) return;
+      const pos = getPointerPos(e);
+      const a0 = angleFromCenter(lastPos);
+      const a1 = angleFromCenter(pos);
+      let da = a1 - a0;
+      // wrap correction
+      if (da > Math.PI) da -= Math.PI*2;
+      if (da < -Math.PI) da += Math.PI*2;
+
+      angle += da;
+      lastPos = pos;
+
+      const now = performance.now();
+      const dt = Math.max(1, now - lastTime);
+      lastTime = now;
+
+      // store a bit of velocity from drag
+      velocity = da / (dt/16.67);
+      drawWheel();
+    });
+
+    wheelWrap.addEventListener("pointerup", (e) => {
+      if (!dragging || spinning) return;
+      dragging = false;
+
+      // fling only if meaningful velocity
+      if (Math.abs(velocity) > 0.02){
+        spinning = true;
+        // cap velocity a bit
+        velocity = Math.max(-0.45, Math.min(0.45, velocity));
+        spinLoop(performance.now());
+      } else {
+        velocity = 0;
+        drawWheel();
+      }
+    });
+
+    wheelWrap.addEventListener("pointercancel", () => {
+      dragging = false;
+      velocity = 0;
+      drawWheel();
+    });
+
+    // ---------- Buttons ----------
+    $("spinBtn").addEventListener("click", () => startSpin(1));
+    $("againBtn").addEventListener("click", () => startSpin(1));
+
+    $("rerollBtn").addEventListener("click", () => {
+      items = shuffle(items);
+      toast("Shuffled options 🔀");
+      drawWheel();
+    });
+
+    $("panicBtn").addEventListener("click", () => {
+      // Set panic-only filter quickly, then spin harder
+      selectedVibes = new Set(["panic"]);
+      renderChips();
+      drawWheel();
+      toast("Deadline Panic mode engaged 😵‍💫");
+      startSpin(1.6);
+    });
+
+    $("addBtn").addEventListener("click", () => {
+      const name = $("customName").value.trim();
+      if (!name){
+        toast("Add a food idea first ✍️");
+        $("customName").focus();
+        return;
+      }
+      const vibe = normalizeVibe($("customVibe").value);
+      items.unshift({
+        name,
+        vibe,
+        note: "Custom pick added by a highly opinionated colleague (you)."
+      });
+
+      // If they typed a new vibe not in list, accept it (but it won't have a chip)
+      if (![...VIBES.map(v=>v.key)].includes(vibe)){
+        toast(`Added with vibe: “${vibe}” (no chip, but it works)`);
+      } else {
+        toast("Added to the wheel ➕");
+      }
+
+      $("customName").value = "";
+      $("customVibe").value = "";
+      drawWheel();
+    });
+
+    $("resetBtn").addEventListener("click", () => {
+      items = structuredClone(DEFAULT_ITEMS);
+      selectedVibes = new Set();
+      renderChips();
+      drawWheel();
+      showResult({ name: "Wheel reset ✨", vibe: "balanced", note: "Back to defaults. Your lunch indecision remains." });
+      blastConfetti(16);
+    });
+
+    $("copyBtn").addEventListener("click", async () => {
+      const title = $("resultTitle").textContent;
+      const tag = $("resultTag").textContent;
+      const desc = $("resultDesc").textContent;
+      const text = `TAB Food Fate: ${title}\n${tag}\n${desc}`;
+      try{
+        await navigator.clipboard.writeText(text);
+        toast("Copied result ✅");
+      } catch{
+        toast("Copy failed — select and copy manually 😅");
+      }
+    });
+
+    // ---------- Keyboard shortcuts ----------
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space"){
+        e.preventDefault();
+        startSpin(1);
+      } else if (e.key.toLowerCase() === "r"){
+        items = shuffle(items);
+        toast("Shuffled options 🔀");
+        drawWheel();
+      } else if (e.key.toLowerCase() === "d"){
+        selectedVibes = new Set(["panic"]);
+        renderChips();
+        drawWheel();
+        toast("Deadline Panic mode 😵‍💫");
+        startSpin(1.6);
+      }
+    });
+
+    // ---------- Utils ----------
+    function shuffle(arr){
+      const a = arr.slice();
+      for (let i=a.length-1; i>0; i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // ---------- Init ----------
+    function init(){
+      renderChips();
+      drawWheel();
+      showResult({
+        name: "Spin to decide 🍜",
+        vibe: "balanced",
+        note: "Pick a vibe on the right, or stay in chaos mode. Press Space to spin."
+      });
+    }
+    init();
+  </script>
+</body>
+</html>
